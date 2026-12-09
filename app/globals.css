@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/* Palette: soft ice, periwinkle and coral over near-black,
+   inspired by the 2026 Wrapped look (blended ice blue, periwinkle, coral). */
+@theme {
+  --color-ice: #d8f4f4;
+  --color-mist: #eef9f9;
+  --color-peri: #9c9cf4;
+  --color-peri-deep: #4a4aa8;
+  --color-coral: #f27a6a;
+  --color-night: #181818;
+  --color-dusk: #26264a;
+
+  /* MoScore era: taken from the MoScore brand (green mark, navy, gold tagline) */
+  --color-mo-green: #3fb86e;
+  --color-mo-navy: #1c2457;
+  --color-mo-gold: #e2a93b;
+
+  /* FeverDiff AI era: taken from the FeverDiff app's own gradient */
+  --color-fd-sky: #dce6f8;
+  --color-fd-red: #ff5a4f;
+  --color-fd-orange: #ff8a50;
+  --color-fd-ink: #1f2937;
+
+  --font-display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Bricolage Grotesque Variable", system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-mist);
+  color: var(--color-night);
+  font-family: var(--font-body);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Heavy, narrow, slanted capitals: the headline voice of the whole site. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
+
+/* Used sparingly: the big moments get the coral letter with a periwinkle offset shadow. */
+.stamp {
+  color: var(--color-coral);
+  text-shadow: 0.06em 0.06em 0 var(--color-peri);
+}
+
+/* Soft, tactile grain over every slide. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+::selection {
+  background: var(--color-coral);
+  color: var(--color-night);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@keyframes rise {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+@keyframes fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes slide-out {
+  from { transform: translateX(0) rotate(0); }
+  to { transform: translateX(46%) rotate(90deg); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.anim-rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-vinyl { animation: slide-out 1.1s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.eq-bar { transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+/* Contour lines draw themselves in once per slide. */
+.contour-line {
+  stroke-dasharray: 1;
+  animation: draw 1.6s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+}
+/* Full-size photo overlay (MoScore/FeverDiff screenshots, certificates). */
+.anim-fade { animation: fade-in 0.2s ease-out both; }
+
+/* Section buttons (Stacks / Experiences / Projects): a conic-gradient ring
+   that rotates around the edge. --angle is a registered custom property so
+   the browser can animate it smoothly; set --glow-color per button. */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes spin-border {
+  to { --angle: 360deg; }
+}
+
+.glow-btn {
+  position: relative;
+  isolation: isolate;
+  transition: transform 0.2s ease;
+}
+.glow-btn::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(from var(--angle), transparent 0 55%, var(--glow-color) 72%, transparent 85%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.75;
+  animation: spin-border 4s linear infinite;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.glow-btn:hover, .glow-btn:focus-visible {
+  transform: translateY(-4px);
+}
+.glow-btn:hover::before, .glow-btn:focus-visible::before {
+  opacity: 1;
+  filter: brightness(1.3);
+}
+.glow-peri { --glow-color: var(--color-peri); }
+.glow-coral { --glow-color: var(--color-coral); }
+.glow-mo-green { --glow-color: var(--color-mo-green); }
+
+/* Full-screen section panels (Stacks / Experiences / Projects): slide up
+   from the bottom. Panels stay mounted and off-screen when closed so the
+   transition plays both ways. */
+.panel {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease;
+}
+.panel-open {
+  transform: translateY(0);
+  opacity: 1;
+}
+.panel-closed {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+/* Projects panel track transition: the incoming project's background
+   reveals as a circle from the tap point, then its content slides in
+   from the right while the outgoing content slides out to the left. */
+@keyframes reveal-circle {
+  from { clip-path: circle(0% at var(--ox, 50%) var(--oy, 50%)); }
+  to { clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%)); }
+}
+@keyframes track-out {
+  to { transform: translateX(-6%); opacity: 0; }
+}
+@keyframes track-in {
+  from { transform: translateX(6%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.reveal { animation: reveal-circle 0.7s ease forwards; }
+.track-out { animation: track-out 0.4s ease forwards; }
+.track-in { animation: track-in 0.5s ease 0.15s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .eq-bar, .contour-line, .anim-fade { animation: none; }
+  .anim-vinyl { animation: none; transform: translateX(46%); }
+  .contour-line { stroke-dasharray: none; }
+  .progress-fill { animation: none !important; }
+  .glow-btn::before { animation: none; background: var(--glow-color); opacity: 0.6; }
+  .glow-btn:hover::before, .glow-btn:focus-visible::before { opacity: 0.9; filter: none; }
+  .panel { transition: opacity 0.3s ease; }
+  .panel-open, .panel-closed { transform: none; }
+  .reveal { animation: fade-in 0.3s ease forwards; clip-path: none !important; }
+  .track-out { animation: fade-out 0.3s ease forwards; }
+  .track-in { animation: fade-in 0.3s ease both; transform: none; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
